@@ -1,0 +1,1523 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum AccountMode {
+  FREELANCER
+  CLIENT
+}
+
+enum AccountStatus {
+  ACTIVE
+  SUSPENDED
+  CLOSING
+  CLOSED
+}
+
+enum AccountClosureStatus {
+  PENDING
+  PROCESSING
+  FAILED
+  COMPLETED
+}
+
+enum ContractType {
+  FIXED
+  HOURLY
+}
+
+enum JobCategory {
+  FREELANCE
+  EMPLOYMENT
+}
+
+enum EmploymentType {
+  FULL_TIME
+  PART_TIME
+  INTERNSHIP
+  CONTRACT
+}
+
+enum ApplicationStatus {
+  SUBMITTED
+  REVIEWING
+  SHORTLISTED
+  INTERVIEW
+  OFFERED
+  HIRED
+  REJECTED
+  WITHDRAWN
+}
+
+enum InterviewStatus {
+  SCHEDULED
+  COMPLETED
+  CANCELLED
+}
+
+enum CompanyVerificationStatus {
+  UNVERIFIED
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
+  REFUNDED
+}
+
+enum ReportTargetType {
+  JOB
+  USER
+}
+
+enum ReportStatus {
+  PENDING
+  REVIEWED
+  DISMISSED
+}
+
+enum JobStatus {
+  DRAFT
+  OPEN
+  PAUSED
+  EXPIRED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum ProposalStatus {
+  PENDING
+  SHORTLISTED
+  DECLINED
+  WITHDRAWN
+  ACCEPTED
+}
+
+enum ProposalOfferStatus {
+  ACTIVE
+  ACCEPTED
+  SUPERSEDED
+}
+
+enum ContractCancellationStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+}
+
+enum ContractStatus {
+  ACTIVE
+  COMPLETED
+  CANCELLED
+  DISPUTED
+}
+
+enum MilestoneStatus {
+  PENDING
+  FUNDED
+  SUBMITTED
+  APPROVED
+  RELEASED
+  REJECTED
+}
+
+enum TimeEntryStatus {
+  DRAFT
+  SUBMITTED
+  APPROVED
+  REJECTED
+  PAID
+}
+
+enum LedgerType {
+  TOP_UP
+  ESCROW_FUND
+  ESCROW_RELEASE
+  REFUND
+  PLATFORM_FEE
+}
+
+enum LedgerStatus {
+  PENDING
+  COMPLETED
+  FAILED
+}
+
+enum AiTaskType {
+  CV_ANALYSIS
+  SKILL_ASSESSMENT
+  JOB_MATCH
+  LEARNING_ROADMAP
+  AI_ASSISTANT
+  JD_DRAFT
+  MOCK_INTERVIEW
+}
+
+enum AiInterviewStatus {
+  IN_PROGRESS
+  COMPLETED
+}
+
+enum AiChatMessageRole {
+  USER
+  ASSISTANT
+}
+
+enum AiChatFeedback {
+  HELPFUL
+  NOT_HELPFUL
+}
+
+enum AiChatAnswerSource {
+  MODEL
+  SYSTEM
+}
+
+enum AiTaskStatus {
+  PENDING
+  COMPLETED
+  FAILED
+}
+
+enum NotificationDeliveryStatus {
+  PENDING
+  QUEUED
+  DELIVERED
+  FAILED
+}
+
+enum OrganizationRole {
+  OWNER
+  RECRUITER
+  HIRING_MANAGER
+}
+
+enum OrganizationMemberStatus {
+  INVITED
+  ACTIVE
+  SUSPENDED
+  LEFT
+}
+
+enum WorkArrangement {
+  ONSITE
+  HYBRID
+  REMOTE
+}
+
+enum WorkExperienceType {
+  FULL_TIME
+  PART_TIME
+  CONTRACT
+  FREELANCE
+  INTERNSHIP
+  OTHER
+}
+
+enum EducationStatus {
+  IN_PROGRESS
+  COMPLETED
+  PAUSED
+}
+
+enum CredentialVerificationStatus {
+  UNVERIFIED
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+enum SavedSearchFrequency {
+  INSTANT
+  DAILY
+  WEEKLY
+}
+
+enum JobAlertStatus {
+  PENDING
+  QUEUED
+  SENT
+  FAILED
+}
+
+enum ResumeParseStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+enum CareerGoalStatus {
+  ACTIVE
+  PAUSED
+  COMPLETED
+  CANCELLED
+}
+
+enum LearningResourceType {
+  COURSE
+  ARTICLE
+  VIDEO
+  BOOK
+  EXERCISE
+  PROJECT
+  OTHER
+}
+
+enum LearningPathSource {
+  CURATED
+  AI_GENERATED
+  USER_CREATED
+}
+
+enum LearningPathStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum LearningEnrollmentStatus {
+  ACTIVE
+  PAUSED
+  COMPLETED
+  CANCELLED
+}
+
+enum LearningProgressStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  COMPLETED
+  SKIPPED
+}
+
+enum LearningActivityType {
+  STARTED
+  PROGRESS_UPDATED
+  COMPLETED
+  EVIDENCE_ADDED
+  NOTE_ADDED
+}
+
+enum SkillAssessmentSource {
+  SELF
+  QUIZ
+  AI
+  EMPLOYER
+}
+
+enum SkillAssessmentStatus {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+  FAILED
+}
+
+model User {
+  id                           String                        @id @default(uuid()) @db.Uuid
+  email                        String                        @unique
+  displayName                  String
+  avatarUrl                    String?                       @db.VarChar(2048)
+  emailVerifiedAt              DateTime?
+  activeMode                   AccountMode                   @default(FREELANCER)
+  accountStatus                AccountStatus                 @default(ACTIVE)
+  isAdmin                      Boolean                       @default(false)
+  closedAt                     DateTime?
+  createdAt                    DateTime                      @default(now())
+  updatedAt                    DateTime @default(now()) @updatedAt
+  freelancer                   FreelancerProfile?
+  client                       ClientProfile?
+  wallet                       Wallet?
+  refreshTokens                RefreshToken[]
+  notifications                Notification[]
+  aiAnalyses                   AiAnalysis[]
+  roadmaps                     LearningRoadmap[]
+  reviewsWritten               Review[]                      @relation("ReviewAuthor")
+  reviewsReceived              Review[]                      @relation("ReviewSubject")
+  messagesSent                 Message[]                     @relation("MessageSender")
+  conversationsAsFreelancer    Conversation[]                @relation("FreelancerConversations")
+  conversationsAsClient        Conversation[]                @relation("ClientConversations")
+  proposalOffers               ProposalOffer[]               @relation("OfferSender")
+  contractCancellationRequests ContractCancellationRequest[] @relation("CancellationRequester")
+  aiConsent                    AiConsent?
+  aiDailyUsage                 AiDailyUsage[]
+  aiChatConversations           AiChatConversation[]
+  aiChatRateLimits              AiChatRateLimit[]
+  aiInterviews                 AiInterviewSession[]
+  applications                 HiringApplication[]
+  savedJobs                    SavedJob[]
+  companyFollows               CompanyFollow[]
+  interviewEvents              Interview[]                   @relation("InterviewInterviewer")
+  payments                     Payment[]
+  auditEvents                  AuditLog[]                    @relation("AuditActor")
+  reportsMade                  Report[]                      @relation("ReportReporter")
+  reportsHandled               Report[]                      @relation("ReportHandler")
+  organizationMemberships      OrganizationMembership[]
+  jobsCreated                  Job[]                         @relation("JobCreator")
+  applicationEvents            ApplicationEvent[]
+  applicationNotes             ApplicationNote[]
+  jobStatusEvents              JobStatusEvent[]
+  learningPathsCreated         LearningPath[]                @relation("LearningPathCreator")
+  accountClosureRequest        AccountClosureRequest?
+}
+
+model AccountClosureRequest {
+  id             String               @id @default(uuid()) @db.Uuid
+  userId         String               @unique @db.Uuid
+  status         AccountClosureStatus  @default(PENDING)
+  attempts       Int                  @default(0)
+  nextAttemptAt  DateTime             @default(now()) @db.Timestamptz(3)
+  lockedAt       DateTime?            @db.Timestamptz(3)
+  lastError      String?              @db.Text
+  requestedAt    DateTime             @default(now()) @db.Timestamptz(3)
+  completedAt    DateTime?            @db.Timestamptz(3)
+  createdAt      DateTime             @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime             @default(now()) @updatedAt @db.Timestamptz(3)
+  user           User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([status, nextAttemptAt])
+  @@index([status, lockedAt])
+}
+
+model FreelancerProfile {
+  id         String            @id @default(uuid()) @db.Uuid
+  userId     String            @unique @db.Uuid
+  headline   String            @default("")
+  bio        String            @default("")
+  location   String?
+  languages  String[]          @default([])
+  hourlyRate Decimal?          @db.Decimal(10, 2)
+  avatarUrl  String?
+  jobPreferences Json?
+  user       User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  skills     FreelancerSkill[]
+  resumes    Resume[]
+  portfolio  PortfolioItem[]
+  applications HiringApplication[]
+  workExperience WorkExperience[]
+  education  Education[]
+  credentials Credential[]
+  preference CandidatePreference?
+  targetRoles CandidateTargetRole[]
+  savedSearches SavedSearch[]
+  careerGoals CareerGoal[]
+  learningEnrollments LearningEnrollment[]
+  skillAssessments SkillAssessment[]
+  proposals  Proposal[]
+  contracts  Contract[]
+  createdAt  DateTime          @default(now())
+  updatedAt  DateTime @default(now()) @updatedAt
+}
+
+model ClientProfile {
+  id                 String                    @id @default(uuid()) @db.Uuid
+  userId             String                    @unique @db.Uuid
+  companyName        String                    @default("")
+  website            String?
+  logoUrl            String?                   @db.VarChar(2048)
+  description        String                    @default("")
+  location           String?
+  verificationStatus CompanyVerificationStatus @default(UNVERIFIED)
+  user               User                      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  jobs               Job[]
+  companyFollows     CompanyFollow[]
+  contracts          Contract[]
+  organizationId     String?                   @db.Uuid
+  organization       Organization?             @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+  createdAt          DateTime                  @default(now())
+  updatedAt          DateTime @default(now()) @updatedAt
+}
+
+model Skill {
+  id               String            @id @default(uuid()) @db.Uuid
+  name             String            @unique
+  isActive         Boolean           @default(true)
+  freelancerSkills FreelancerSkill[]
+  jobSkills        JobSkill[]
+  aliases          SkillAlias[]
+  occupationSkills OccupationSkill[]
+  learningSteps    LearningPathStep[]
+  assessmentResults SkillAssessmentResult[]
+  savedSearchSkills SavedSearchSkill[]
+  portfolioItems    PortfolioSkill[]
+}
+
+model FreelancerSkill {
+  profileId String            @db.Uuid
+  skillId   String            @db.Uuid
+  level     Int               @default(1)
+  yearsExperience Decimal?    @db.Decimal(4, 1)
+  lastUsedAt DateTime?        @db.Timestamptz(3)
+  verificationStatus CredentialVerificationStatus @default(UNVERIFIED)
+  updatedAt DateTime          @default(now()) @updatedAt
+  profile   FreelancerProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  skill     Skill             @relation(fields: [skillId], references: [id], onDelete: Cascade)
+
+  @@id([profileId, skillId])
+}
+
+model Resume {
+  id                 String              @id @default(uuid()) @db.Uuid
+  profileId          String              @db.Uuid
+  fileName           String
+  objectKey          String
+  mimeType           String
+  extractedText      String              @db.Text
+  profile            FreelancerProfile   @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  analyses           AiAnalysis[]
+  hiringApplications HiringApplication[]
+  versions           ResumeVersion[]
+  createdAt          DateTime            @default(now())
+}
+
+model PortfolioItem {
+  id          String            @id @default(uuid()) @db.Uuid
+  profileId   String            @db.Uuid
+  title       String            @db.VarChar(160)
+  description String            @db.VarChar(2000)
+  url         String            @db.VarChar(2048)
+  skills      String[]
+  skillLinks  PortfolioSkill[]
+  sortOrder   Int               @default(0)
+  profile     FreelancerProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime @default(now()) @updatedAt
+
+  @@index([profileId, sortOrder])
+}
+
+model Job {
+  id              String              @id @default(uuid()) @db.Uuid
+  clientProfileId String              @db.Uuid
+  organizationId  String?             @db.Uuid
+  createdByUserId String?             @db.Uuid
+  title           String
+  description     String              @db.Text
+  type            ContractType
+  category        JobCategory         @default(FREELANCE)
+  employmentType  EmploymentType?
+  minExperienceMonths Int?
+  budgetMin       Decimal?            @db.Decimal(10, 2)
+  budgetMax       Decimal?            @db.Decimal(10, 2)
+  currency        String              @default("USD")
+  salaryMin       Decimal?            @db.Decimal(12, 2)
+  salaryMax       Decimal?            @db.Decimal(12, 2)
+  location        String?
+  isRemote        Boolean             @default(true)
+  status          JobStatus           @default(DRAFT)
+  languageCode    String?             @db.VarChar(10)
+  publishedAt     DateTime?           @db.Timestamptz(3)
+  closesAt        DateTime?           @db.Timestamptz(3)
+  closedAt        DateTime?           @db.Timestamptz(3)
+  client          ClientProfile       @relation(fields: [clientProfileId], references: [id])
+  organization    Organization?       @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  createdBy       User?               @relation("JobCreator", fields: [createdByUserId], references: [id], onDelete: SetNull)
+  skills          JobSkill[]
+  proposals       Proposal[]
+  contracts       Contract[]
+  applications    HiringApplication[]
+  savedBy         SavedJob[]
+  locations       JobLocation[]
+  statusEvents    JobStatusEvent[]
+  alertDeliveries JobAlertDelivery[]
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime @default(now()) @updatedAt
+
+  @@index([status, createdAt])
+  @@index([status, category, createdAt])
+  @@index([clientProfileId, createdAt])
+  @@index([organizationId, createdAt])
+  @@index([type, status])
+}
+
+model HiringApplication {
+  id              String            @id @default(uuid()) @db.Uuid
+  jobId           String            @db.Uuid
+  applicantUserId String            @db.Uuid
+  resumeId        String?           @db.Uuid
+  desiredLocation String?            @db.VarChar(160)
+  coverLetter     String            @default("") @db.Text
+  status          ApplicationStatus @default(SUBMITTED)
+  employerNote    String?           @db.Text
+  applicantProfileId String?        @db.Uuid
+  resumeVersionId String?           @db.Uuid
+  job             Job               @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  applicant       User              @relation(fields: [applicantUserId], references: [id], onDelete: Cascade)
+  applicantProfile FreelancerProfile? @relation(fields: [applicantProfileId], references: [id], onDelete: SetNull)
+  resume          Resume?           @relation(fields: [resumeId], references: [id], onDelete: SetNull)
+  resumeVersion   ResumeVersion?    @relation(fields: [resumeVersionId], references: [id], onDelete: SetNull)
+  interviews      Interview[]
+  events          ApplicationEvent[]
+  notes           ApplicationNote[]
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime @default(now()) @updatedAt
+
+  @@unique([jobId, applicantUserId])
+  @@index([applicantUserId, status, createdAt])
+  @@index([applicantUserId, createdAt])
+  @@index([applicantProfileId, createdAt])
+  @@index([jobId, status, createdAt])
+  @@index([jobId, createdAt])
+}
+
+model SavedJob {
+  userId    String   @db.Uuid
+  jobId     String   @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  job       Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([userId, jobId])
+  @@index([userId, createdAt])
+}
+
+model Interview {
+  id                String            @id @default(uuid()) @db.Uuid
+  applicationId     String            @db.Uuid
+  interviewerUserId String            @db.Uuid
+  startsAt          DateTime
+  durationMinutes   Int               @default(30)
+  meetingUrl        String?
+  notes             String?           @db.Text
+  status            InterviewStatus   @default(SCHEDULED)
+  application       HiringApplication @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  interviewer       User              @relation("InterviewInterviewer", fields: [interviewerUserId], references: [id], onDelete: Cascade)
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime @default(now()) @updatedAt
+
+  @@index([applicationId, startsAt])
+  @@index([interviewerUserId, startsAt])
+}
+
+model JobSkill {
+  jobId   String @db.Uuid
+  skillId String @db.Uuid
+  isRequired Boolean @default(true)
+  minimumLevel Int?
+  importance Decimal @default(1) @db.Decimal(4, 3)
+  job     Job    @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  skill   Skill  @relation(fields: [skillId], references: [id], onDelete: Cascade)
+
+  @@id([jobId, skillId])
+  @@index([skillId, jobId])
+}
+
+model PortfolioSkill {
+  portfolioItemId String        @db.Uuid
+  skillId         String        @db.Uuid
+  portfolioItem   PortfolioItem @relation(fields: [portfolioItemId], references: [id], onDelete: Cascade)
+  skill           Skill         @relation(fields: [skillId], references: [id], onDelete: Restrict)
+
+  @@id([portfolioItemId, skillId])
+  @@index([skillId, portfolioItemId])
+}
+
+model Proposal {
+  id                  String            @id @default(uuid()) @db.Uuid
+  jobId               String            @db.Uuid
+  freelancerProfileId String            @db.Uuid
+  coverLetter         String            @db.Text
+  bidAmount           Decimal           @db.Decimal(10, 2)
+  currency            String            @default("USD")
+  status              ProposalStatus    @default(PENDING)
+  job                 Job               @relation(fields: [jobId], references: [id])
+  freelancer          FreelancerProfile @relation(fields: [freelancerProfileId], references: [id])
+  contract            Contract?
+  createdAt           DateTime          @default(now())
+  updatedAt           DateTime @default(now()) @updatedAt
+  offerVersion        Int               @default(0)
+  offers              ProposalOffer[]
+
+  @@unique([jobId, freelancerProfileId])
+  @@index([jobId, status])
+  @@index([jobId, createdAt])
+  @@index([freelancerProfileId, createdAt])
+}
+
+model ProposalOffer {
+  id           String              @id @default(uuid()) @db.Uuid
+  proposalId   String              @db.Uuid
+  version      Int
+  senderUserId String              @db.Uuid
+  amount       Decimal             @db.Decimal(10, 2)
+  currency     String              @default("USD")
+  message      String              @db.VarChar(1000)
+  status       ProposalOfferStatus @default(ACTIVE)
+  proposal     Proposal            @relation(fields: [proposalId], references: [id], onDelete: Cascade)
+  sender       User                @relation("OfferSender", fields: [senderUserId], references: [id], onDelete: Cascade)
+  createdAt    DateTime            @default(now())
+
+  @@unique([proposalId, version])
+  @@index([proposalId, status, version])
+}
+
+model Contract {
+  id                   String                        @id @default(uuid()) @db.Uuid
+  proposalId           String                        @unique @db.Uuid
+  jobId                String                        @db.Uuid
+  clientProfileId      String                        @db.Uuid
+  freelancerProfileId  String                        @db.Uuid
+  type                 ContractType
+  status               ContractStatus                @default(ACTIVE)
+  fixedAmount          Decimal?                      @db.Decimal(10, 2)
+  hourlyRate           Decimal?                      @db.Decimal(10, 2)
+  currency             String                        @default("USD")
+  proposal             Proposal                      @relation(fields: [proposalId], references: [id])
+  job                  Job                           @relation(fields: [jobId], references: [id])
+  client               ClientProfile                 @relation(fields: [clientProfileId], references: [id])
+  freelancer           FreelancerProfile             @relation(fields: [freelancerProfileId], references: [id])
+  milestones           Milestone[]
+  timeEntries          TimeEntry[]
+  conversation         Conversation?
+  reviews              Review[]
+  cancellationRequests ContractCancellationRequest[]
+  createdAt            DateTime                      @default(now())
+  updatedAt            DateTime @default(now()) @updatedAt
+
+  @@index([clientProfileId, createdAt])
+  @@index([freelancerProfileId, createdAt])
+}
+
+model ContractCancellationRequest {
+  id              String                     @id @default(uuid()) @db.Uuid
+  contractId      String                     @db.Uuid
+  requesterUserId String                     @db.Uuid
+  status          ContractCancellationStatus @default(PENDING)
+  reason          String                     @db.VarChar(1000)
+  respondedAt     DateTime?
+  contract        Contract                   @relation(fields: [contractId], references: [id], onDelete: Cascade)
+  requester       User                       @relation("CancellationRequester", fields: [requesterUserId], references: [id], onDelete: Cascade)
+  createdAt       DateTime                   @default(now())
+
+  @@index([contractId, status, createdAt])
+}
+
+model Milestone {
+  id          String          @id @default(uuid()) @db.Uuid
+  contractId  String          @db.Uuid
+  title       String
+  description String          @default("") @db.Text
+  amount      Decimal         @db.Decimal(10, 2)
+  status      MilestoneStatus @default(PENDING)
+  dueAt       DateTime?
+  contract    Contract        @relation(fields: [contractId], references: [id], onDelete: Restrict)
+  payments    Payment[]
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime @default(now()) @updatedAt
+
+  @@index([contractId, status])
+}
+
+model Payment {
+  id                      String        @id @default(uuid()) @db.Uuid
+  userId                  String        @db.Uuid
+  milestoneId             String?       @db.Uuid
+  amount                  Decimal       @db.Decimal(12, 2)
+  currency                String        @default("USD")
+  status                  PaymentStatus @default(PENDING)
+  stripeCheckoutSessionId String?       @unique
+  stripePaymentIntentId   String?       @unique
+  idempotencyKey          String        @unique
+  user                    User          @relation(fields: [userId], references: [id], onDelete: Restrict)
+  milestone               Milestone?    @relation(fields: [milestoneId], references: [id], onDelete: SetNull)
+  createdAt               DateTime      @default(now())
+  updatedAt               DateTime @default(now()) @updatedAt
+
+  @@index([userId, status, createdAt])
+}
+
+model StripeWebhookEvent {
+  id          String   @id @default(uuid()) @db.Uuid
+  eventId     String   @unique
+  eventType   String
+  processedAt DateTime @default(now())
+}
+
+model AuditLog {
+  id          String   @id @default(uuid()) @db.Uuid
+  actorUserId String?  @db.Uuid
+  action      String
+  entityType  String
+  entityId    String?
+  metadata    Json?
+  actor       User?    @relation("AuditActor", fields: [actorUserId], references: [id], onDelete: SetNull)
+  createdAt   DateTime @default(now())
+
+  @@index([entityType, entityId, createdAt])
+  @@index([actorUserId, createdAt])
+  @@index([createdAt])
+  @@index([action, createdAt])
+}
+
+model Report {
+  id             String           @id @default(uuid()) @db.Uuid
+  reporterUserId String           @db.Uuid
+  targetType     ReportTargetType
+  targetId       String           @db.Uuid
+  reason         String           @db.VarChar(160)
+  details        String           @default("") @db.Text
+  status         ReportStatus     @default(PENDING)
+  adminNote      String?          @db.Text
+  handledById    String?          @db.Uuid
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime @default(now()) @updatedAt
+  reporter       User             @relation("ReportReporter", fields: [reporterUserId], references: [id], onDelete: Cascade)
+  handledBy      User?            @relation("ReportHandler", fields: [handledById], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+  @@index([targetType, targetId])
+}
+
+model TimeEntry {
+  id          String          @id @default(uuid()) @db.Uuid
+  contractId  String          @db.Uuid
+  description String          @db.Text
+  minutes     Int
+  startedAt   DateTime
+  endedAt     DateTime?
+  status      TimeEntryStatus @default(DRAFT)
+  contract    Contract        @relation(fields: [contractId], references: [id], onDelete: Restrict)
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime @default(now()) @updatedAt
+
+  @@index([contractId, status])
+}
+
+model Wallet {
+  id        String              @id @default(uuid()) @db.Uuid
+  userId    String              @unique @db.Uuid
+  balance   Decimal             @default(0) @db.Decimal(12, 2)
+  currency  String              @default("USD")
+  user      User                @relation(fields: [userId], references: [id], onDelete: Restrict)
+  entries   LedgerTransaction[]
+  updatedAt DateTime @default(now()) @updatedAt
+}
+
+model LedgerTransaction {
+  id             String       @id @default(uuid()) @db.Uuid
+  walletId       String       @db.Uuid
+  type           LedgerType
+  status         LedgerStatus @default(COMPLETED)
+  amount         Decimal      @db.Decimal(12, 2)
+  currency       String       @default("USD")
+  description    String
+  referenceType  String?
+  referenceId    String?
+  idempotencyKey String?      @unique
+  wallet         Wallet       @relation(fields: [walletId], references: [id], onDelete: Restrict)
+  createdAt      DateTime     @default(now())
+
+  @@index([walletId, createdAt])
+}
+
+model Conversation {
+  id               String    @id @default(uuid()) @db.Uuid
+  contractId       String    @unique @db.Uuid
+  freelancerUserId String    @db.Uuid
+  clientUserId     String    @db.Uuid
+  contract         Contract  @relation(fields: [contractId], references: [id], onDelete: Restrict)
+  freelancer       User      @relation("FreelancerConversations", fields: [freelancerUserId], references: [id])
+  client           User      @relation("ClientConversations", fields: [clientUserId], references: [id])
+  messages         Message[]
+  createdAt        DateTime  @default(now())
+
+  @@index([clientUserId, createdAt])
+  @@index([freelancerUserId, createdAt])
+}
+
+model Message {
+  id             String       @id @default(uuid()) @db.Uuid
+  conversationId String       @db.Uuid
+  senderId       String       @db.Uuid
+  body           String       @db.Text
+  idempotencyKey String?      @unique
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender         User         @relation("MessageSender", fields: [senderId], references: [id], onDelete: Restrict)
+  createdAt      DateTime     @default(now())
+
+  @@index([conversationId, createdAt])
+}
+
+model Notification {
+  id        String              @id @default(uuid()) @db.Uuid
+  userId    String              @db.Uuid
+  idempotencyKey String? @unique @db.VarChar(200)
+  type      String
+  title     String
+  body      String
+  data      Json?
+  readAt    DateTime?
+  user      User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  delivery  NotificationOutbox?
+  createdAt DateTime            @default(now())
+
+  @@index([userId, readAt, createdAt])
+}
+
+model NotificationOutbox {
+  id             String                     @id @default(uuid()) @db.Uuid
+  notificationId String?                    @unique @db.Uuid
+  recipientEmail String
+  subject        String
+  body           String                     @db.Text
+  status         NotificationDeliveryStatus @default(PENDING)
+  attempts       Int                        @default(0)
+  lastError      String?                    @db.Text
+  deliveredAt    DateTime?
+  notification   Notification?              @relation(fields: [notificationId], references: [id], onDelete: Cascade)
+  createdAt      DateTime                   @default(now())
+  updatedAt      DateTime @default(now()) @updatedAt
+
+  @@index([status, createdAt])
+}
+
+model AiAnalysis {
+  id             String       @id @default(uuid()) @db.Uuid
+  userId         String       @db.Uuid
+  resumeId       String?      @db.Uuid
+  task           AiTaskType
+  status         AiTaskStatus @default(PENDING)
+  inputSummary   String?      @db.Text
+  result         Json?
+  originalResult Json?
+  error          String?      @db.Text
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  resume         Resume?      @relation(fields: [resumeId], references: [id], onDelete: SetNull)
+  createdAt      DateTime     @default(now())
+
+  @@index([userId, task, createdAt])
+}
+
+model AiConsent {
+  id          String    @id @default(uuid()) @db.Uuid
+  userId      String    @unique @db.Uuid
+  version     String    @db.VarChar(40)
+  consentedAt DateTime  @default(now())
+  revokedAt   DateTime?
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model AiChatConversation {
+  id                   String          @id @default(uuid()) @db.Uuid
+  userId               String          @db.Uuid
+  mode                 AccountMode
+  title                String          @default("Cuộc trò chuyện mới") @db.VarChar(160)
+  nextSequence         Int             @default(1)
+  generationLockedUntil DateTime?       @db.Timestamptz(3)
+  user                 User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages             AiChatMessage[]
+  createdAt            DateTime        @default(now()) @db.Timestamptz(3)
+  updatedAt            DateTime        @default(now()) @updatedAt @db.Timestamptz(3)
+
+  @@index([userId, mode, updatedAt])
+}
+
+model AiChatMessage {
+  id             String             @id @default(uuid()) @db.Uuid
+  conversationId String             @db.Uuid
+  sequence       Int
+  role           AiChatMessageRole
+  body           String             @db.Text
+  feedback       AiChatFeedback?
+  source         AiChatAnswerSource?
+  suggestions    Json?
+  relatedJobs    Json?
+  conversation   AiChatConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  createdAt      DateTime           @default(now()) @db.Timestamptz(3)
+
+  @@unique([conversationId, sequence])
+  @@index([conversationId, createdAt])
+}
+
+model AiChatRateLimit {
+  id         String   @id @default(uuid()) @db.Uuid
+  userId     String   @unique @db.Uuid
+  windowStart DateTime @db.Timestamptz(3)
+  count      Int      @default(0)
+  updatedAt  DateTime @default(now()) @updatedAt @db.Timestamptz(3)
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([windowStart])
+}
+
+model AiDailyUsage {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @db.Uuid
+  usageDate DateTime @db.Date
+  count     Int      @default(0)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  updatedAt DateTime @default(now()) @updatedAt
+
+  @@unique([userId, usageDate])
+}
+
+model LearningRoadmap {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @db.Uuid
+  title     String
+  items     Json
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  @@index([userId, createdAt])
+}
+
+model AiInterviewSession {
+  id         String            @id @default(uuid()) @db.Uuid
+  userId     String            @db.Uuid
+  targetRole String
+  questions  Json
+  answers    Json              @default("[]")
+  feedback   Json?
+  status     AiInterviewStatus @default(IN_PROGRESS)
+  user       User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt  DateTime          @default(now())
+  updatedAt  DateTime @default(now()) @updatedAt
+
+  @@index([userId, status, createdAt])
+}
+
+model Review {
+  id             String   @id @default(uuid()) @db.Uuid
+  contractId     String   @db.Uuid
+  reviewerUserId String   @db.Uuid
+  subjectUserId  String   @db.Uuid
+  rating         Int
+  comment        String   @default("") @db.Text
+  contract       Contract @relation(fields: [contractId], references: [id])
+  reviewer       User     @relation("ReviewAuthor", fields: [reviewerUserId], references: [id])
+  subject        User     @relation("ReviewSubject", fields: [subjectUserId], references: [id])
+  createdAt      DateTime @default(now())
+
+  @@unique([contractId, reviewerUserId])
+  @@index([subjectUserId, createdAt])
+}
+
+model RefreshToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @db.Uuid
+  tokenHash String    @unique
+  expiresAt DateTime
+  revokedAt DateTime?
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime  @default(now())
+
+  @@index([userId, expiresAt])
+}
+
+// Canonical career taxonomy. Free-text job titles remain in Job; this catalog
+// supplies stable IDs for matching, goals, and learning recommendations.
+model SkillAlias {
+  id              String   @id @default(uuid()) @db.Uuid
+  skillId         String   @db.Uuid
+  alias           String   @db.VarChar(120)
+  normalizedAlias String   @unique @db.VarChar(120)
+  locale          String?  @db.VarChar(10)
+  skill           Skill    @relation(fields: [skillId], references: [id], onDelete: Restrict)
+  createdAt       DateTime @default(now())
+
+  @@index([skillId])
+}
+
+model Occupation {
+  id             String             @id @default(uuid()) @db.Uuid
+  code           String             @unique @db.VarChar(80)
+  slug           String             @unique @db.VarChar(120)
+  category       String?            @db.VarChar(100)
+  taxonomyVersion String            @default("1") @db.VarChar(40)
+  isActive       Boolean            @default(true)
+  labels         OccupationLabel[]
+  skills         OccupationSkill[]
+  targetProfiles CandidateTargetRole[]
+  careerGoals    CareerGoal[]
+  learningPaths  LearningPath[]
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @default(now()) @updatedAt
+
+  @@index([isActive, category])
+}
+
+model OccupationLabel {
+  id           String     @id @default(uuid()) @db.Uuid
+  occupationId String     @db.Uuid
+  locale       String     @db.VarChar(10)
+  name         String     @db.VarChar(160)
+  description  String?    @db.Text
+  occupation   Occupation @relation(fields: [occupationId], references: [id], onDelete: Cascade)
+
+  @@unique([occupationId, locale])
+  @@index([locale, name])
+}
+
+model OccupationSkill {
+  occupationId String     @db.Uuid
+  skillId      String     @db.Uuid
+  targetLevel  Int        @default(3)
+  importance   Decimal    @default(1) @db.Decimal(4, 3)
+  isRequired   Boolean    @default(true)
+  occupation   Occupation @relation(fields: [occupationId], references: [id], onDelete: Cascade)
+  skill        Skill      @relation(fields: [skillId], references: [id], onDelete: Restrict)
+
+  @@id([occupationId, skillId])
+  @@index([skillId, occupationId])
+}
+
+model Organization {
+  id                 String                    @id @default(uuid()) @db.Uuid
+  slug               String                    @unique @db.VarChar(160)
+  name               String                    @db.VarChar(180)
+  legalName          String?                   @db.VarChar(240)
+  description        String                    @default("") @db.Text
+  website            String?                   @db.VarChar(2048)
+  logoUrl            String?                   @db.VarChar(2048)
+  industry           String?                   @db.VarChar(120)
+  sizeBand           String?                   @db.VarChar(40)
+  countryCode        String?                   @db.Char(2)
+  verificationStatus CompanyVerificationStatus @default(UNVERIFIED)
+  memberships        OrganizationMembership[]
+  clientProfiles     ClientProfile[]
+  jobs               Job[]
+  companyFollows     CompanyFollow[]
+  createdAt          DateTime                  @default(now())
+  updatedAt          DateTime                  @default(now()) @updatedAt
+
+  @@index([verificationStatus, createdAt])
+}
+
+model CompanyFollow {
+  id              String         @id @default(uuid()) @db.Uuid
+  userId          String         @db.Uuid
+  organizationId  String?        @db.Uuid
+  clientProfileId String?        @db.Uuid
+  createdAt       DateTime       @default(now()) @db.Timestamptz(3)
+  user            User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organization    Organization? @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  clientProfile   ClientProfile? @relation(fields: [clientProfileId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, organizationId])
+  @@unique([userId, clientProfileId])
+  @@index([userId, createdAt])
+  @@index([organizationId])
+  @@index([clientProfileId])
+}
+
+model OrganizationMembership {
+  id             String                  @id @default(uuid()) @db.Uuid
+  organizationId String                  @db.Uuid
+  userId         String                  @db.Uuid
+  role           OrganizationRole        @default(RECRUITER)
+  status         OrganizationMemberStatus @default(INVITED)
+  joinedAt       DateTime?               @db.Timestamptz(3)
+  organization   Organization            @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  user           User                    @relation(fields: [userId], references: [id], onDelete: Restrict)
+  createdAt      DateTime                @default(now())
+  updatedAt      DateTime                @default(now()) @updatedAt
+
+  @@unique([organizationId, userId])
+  @@index([userId, status])
+}
+
+model WorkExperience {
+  id              String             @id @default(uuid()) @db.Uuid
+  profileId       String             @db.Uuid
+  title           String             @db.VarChar(160)
+  companyName     String             @db.VarChar(180)
+  location        String?            @db.VarChar(180)
+  experienceType  WorkExperienceType @default(FULL_TIME)
+  description     String             @default("") @db.Text
+  startedOn       DateTime           @db.Date
+  endedOn         DateTime?          @db.Date
+  isCurrent       Boolean            @default(false)
+  sortOrder       Int                @default(0)
+  profile         FreelancerProfile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @default(now()) @updatedAt
+
+  @@index([profileId, startedOn])
+}
+
+model Education {
+  id            String         @id @default(uuid()) @db.Uuid
+  profileId     String         @db.Uuid
+  institution   String         @db.VarChar(180)
+  degree        String?        @db.VarChar(120)
+  fieldOfStudy  String?        @db.VarChar(160)
+  description   String        @default("") @db.Text
+  startedOn     DateTime?      @db.Date
+  endedOn       DateTime?      @db.Date
+  status        EducationStatus @default(COMPLETED)
+  profile       FreelancerProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @default(now()) @updatedAt
+
+  @@index([profileId, endedOn])
+}
+
+model Credential {
+  id                 String                       @id @default(uuid()) @db.Uuid
+  profileId          String                       @db.Uuid
+  name               String                       @db.VarChar(180)
+  issuer             String                       @db.VarChar(180)
+  credentialCode     String?                      @db.VarChar(160)
+  credentialUrl      String?                      @db.VarChar(2048)
+  issuedOn           DateTime?                    @db.Date
+  expiresOn          DateTime?                    @db.Date
+  verificationStatus CredentialVerificationStatus @default(UNVERIFIED)
+  verifiedAt         DateTime?                    @db.Timestamptz(3)
+  profile            FreelancerProfile            @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  createdAt          DateTime                     @default(now())
+  updatedAt          DateTime                     @default(now()) @updatedAt
+
+  @@index([profileId, verificationStatus])
+}
+
+model CandidatePreference {
+  id                String            @id @default(uuid()) @db.Uuid
+  profileId         String            @unique @db.Uuid
+  workArrangements  WorkArrangement[] @default([])
+  employmentTypes   EmploymentType[]  @default([])
+  salaryMin         Decimal?          @db.Decimal(12, 2)
+  salaryMax         Decimal?          @db.Decimal(12, 2)
+  currency          String            @default("VND") @db.Char(3)
+  preferredLocation String?           @db.VarChar(180)
+  isOpenToWork      Boolean           @default(true)
+  updatedAt         DateTime          @default(now()) @updatedAt
+  profile           FreelancerProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+}
+
+model CandidateTargetRole {
+  profileId    String            @db.Uuid
+  occupationId String            @db.Uuid
+  priority     Int               @default(1)
+  isPrimary    Boolean           @default(false)
+  profile      FreelancerProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  occupation   Occupation        @relation(fields: [occupationId], references: [id], onDelete: Restrict)
+  createdAt    DateTime          @default(now())
+
+  @@id([profileId, occupationId])
+  @@index([occupationId, priority])
+}
+
+model JobLocation {
+  id              String          @id @default(uuid()) @db.Uuid
+  jobId           String          @db.Uuid
+  countryCode     String          @db.Char(2)
+  region          String?         @db.VarChar(120)
+  city            String?         @db.VarChar(120)
+  timezone        String?         @db.VarChar(64)
+  workArrangement WorkArrangement
+  latitude        Decimal?        @db.Decimal(9, 6)
+  longitude       Decimal?        @db.Decimal(9, 6)
+  job             Job             @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  createdAt       DateTime        @default(now())
+
+  @@index([countryCode, city])
+  @@index([jobId, workArrangement])
+}
+
+model JobStatusEvent {
+  id          String    @id @default(uuid()) @db.Uuid
+  jobId       String    @db.Uuid
+  actorUserId String?   @db.Uuid
+  fromStatus  JobStatus?
+  toStatus    JobStatus
+  reason      String?   @db.VarChar(500)
+  metadata    Json?
+  job         Job       @relation(fields: [jobId], references: [id], onDelete: Restrict)
+  actor       User?     @relation(fields: [actorUserId], references: [id], onDelete: SetNull)
+  createdAt   DateTime  @default(now())
+
+  @@index([jobId, createdAt])
+  @@index([actorUserId, createdAt])
+}
+
+model SavedSearch {
+  id               String               @id @default(uuid()) @db.Uuid
+  profileId        String               @db.Uuid
+  name             String               @db.VarChar(120)
+  query            String?              @db.VarChar(240)
+  category         JobCategory?
+  contractType     ContractType?
+  employmentType   EmploymentType?
+  workArrangement  WorkArrangement?
+  location         String?              @db.VarChar(180)
+  industry         String?              @db.VarChar(120)
+  salaryMin        Decimal?             @db.Decimal(12, 2)
+  salaryMax        Decimal?             @db.Decimal(12, 2)
+  budgetMin        Decimal?             @db.Decimal(12, 2)
+  budgetMax        Decimal?             @db.Decimal(12, 2)
+  currency         String?              @db.Char(3)
+  alertFrequency   SavedSearchFrequency?
+  isActive         Boolean              @default(true)
+  lastRunAt        DateTime?            @db.Timestamptz(3)
+  profile          FreelancerProfile    @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  skills           SavedSearchSkill[]
+  deliveries       JobAlertDelivery[]
+  createdAt        DateTime             @default(now())
+  updatedAt        DateTime             @default(now()) @updatedAt
+
+  @@unique([profileId, name])
+  @@index([profileId, isActive, createdAt])
+  @@index([isActive, alertFrequency, lastRunAt])
+}
+
+model SavedSearchSkill {
+  savedSearchId String      @db.Uuid
+  skillId       String      @db.Uuid
+  savedSearch   SavedSearch @relation(fields: [savedSearchId], references: [id], onDelete: Cascade)
+  skill         Skill       @relation(fields: [skillId], references: [id], onDelete: Restrict)
+
+  @@id([savedSearchId, skillId])
+  @@index([skillId, savedSearchId])
+}
+
+model JobAlertDelivery {
+  id             String         @id @default(uuid()) @db.Uuid
+  savedSearchId  String         @db.Uuid
+  jobId          String         @db.Uuid
+  idempotencyKey String         @unique @db.VarChar(200)
+  status         JobAlertStatus @default(PENDING)
+  attempts       Int            @default(0)
+  lastError      String?        @db.Text
+  nextAttemptAt  DateTime?      @db.Timestamptz(3)
+  sentAt         DateTime?      @db.Timestamptz(3)
+  savedSearch    SavedSearch    @relation(fields: [savedSearchId], references: [id], onDelete: Restrict)
+  job            Job            @relation(fields: [jobId], references: [id], onDelete: Restrict)
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @default(now()) @updatedAt
+
+  @@unique([savedSearchId, jobId])
+  @@index([status, nextAttemptAt, createdAt])
+}
+
+model ResumeVersion {
+  id              String           @id @default(uuid()) @db.Uuid
+  resumeId        String           @db.Uuid
+  version         Int
+  fileName        String           @db.VarChar(255)
+  objectKey       String           @unique @db.VarChar(1024)
+  mimeType        String           @db.VarChar(120)
+  sizeBytes       Int
+  sha256          String           @db.Char(64)
+  extractedText   String?          @db.Text
+  parserVersion   String?          @db.VarChar(80)
+  parseStatus     ResumeParseStatus @default(PENDING)
+  resume          Resume           @relation(fields: [resumeId], references: [id], onDelete: Cascade)
+  applications    HiringApplication[]
+  createdAt       DateTime         @default(now())
+
+  @@unique([resumeId, version])
+  @@index([resumeId, createdAt])
+}
+
+model ApplicationEvent {
+  id               String            @id @default(uuid()) @db.Uuid
+  applicationId    String            @db.Uuid
+  actorUserId      String?           @db.Uuid
+  fromStatus       ApplicationStatus?
+  toStatus         ApplicationStatus
+  note             String?           @db.VarChar(1000)
+  metadata         Json?
+  application      HiringApplication @relation(fields: [applicationId], references: [id], onDelete: Restrict)
+  actor            User?             @relation(fields: [actorUserId], references: [id], onDelete: SetNull)
+  createdAt        DateTime          @default(now())
+
+  @@index([applicationId, createdAt])
+  @@index([actorUserId, createdAt])
+}
+
+model ApplicationNote {
+  id                 String            @id @default(uuid()) @db.Uuid
+  applicationId      String            @db.Uuid
+  authorUserId       String            @db.Uuid
+  body               String            @db.Text
+  visibleToApplicant Boolean           @default(false)
+  application        HiringApplication @relation(fields: [applicationId], references: [id], onDelete: Restrict)
+  author             User              @relation(fields: [authorUserId], references: [id], onDelete: Restrict)
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @default(now()) @updatedAt
+
+  @@index([applicationId, createdAt])
+  @@index([authorUserId, createdAt])
+}
+
+model CareerGoal {
+  id                 String          @id @default(uuid()) @db.Uuid
+  profileId          String          @db.Uuid
+  occupationId       String?         @db.Uuid
+  customTargetRole   String?         @db.VarChar(160)
+  targetDate         DateTime?       @db.Date
+  status             CareerGoalStatus @default(ACTIVE)
+  startedAt          DateTime        @default(now()) @db.Timestamptz(3)
+  completedAt        DateTime?       @db.Timestamptz(3)
+  profile            FreelancerProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  occupation         Occupation?     @relation(fields: [occupationId], references: [id], onDelete: SetNull)
+  enrollments        LearningEnrollment[]
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @default(now()) @updatedAt
+
+  @@index([profileId, status, createdAt])
+  @@index([occupationId, status])
+}
+
+model LearningResource {
+  id              String               @id @default(uuid()) @db.Uuid
+  provider        String               @db.VarChar(100)
+  externalId      String?              @db.VarChar(200)
+  resourceType    LearningResourceType
+  title           String               @db.VarChar(240)
+  description     String               @default("") @db.Text
+  canonicalUrl    String               @db.VarChar(2048)
+  languageCode    String               @default("vi") @db.VarChar(10)
+  durationMinutes Int?
+  isFree          Boolean              @default(true)
+  price           Decimal?             @db.Decimal(12, 2)
+  currency        String?              @db.Char(3)
+  sourceCheckedAt DateTime?            @db.Timestamptz(3)
+  isActive        Boolean              @default(true)
+  steps           LearningPathStep[]
+  createdAt       DateTime             @default(now())
+  updatedAt       DateTime             @default(now()) @updatedAt
+
+  @@unique([provider, externalId])
+  @@index([resourceType, isActive, languageCode])
+}
+
+model LearningPath {
+  id                 String             @id @default(uuid()) @db.Uuid
+  slug               String             @db.VarChar(160)
+  version            Int                @default(1)
+  source             LearningPathSource @default(CURATED)
+  status             LearningPathStatus @default(DRAFT)
+  targetOccupationId String?            @db.Uuid
+  createdByUserId    String?            @db.Uuid
+  title              String             @db.VarChar(200)
+  description        String             @default("") @db.Text
+  publishedAt        DateTime?          @db.Timestamptz(3)
+  targetOccupation   Occupation?        @relation(fields: [targetOccupationId], references: [id], onDelete: SetNull)
+  createdBy          User?              @relation("LearningPathCreator", fields: [createdByUserId], references: [id], onDelete: SetNull)
+  steps              LearningPathStep[]
+  enrollments        LearningEnrollment[]
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @default(now()) @updatedAt
+
+  @@unique([slug, version])
+  @@index([targetOccupationId, status])
+  @@index([status, publishedAt])
+}
+
+model LearningPathStep {
+  id                String            @id @default(uuid()) @db.Uuid
+  learningPathId    String            @db.Uuid
+  position          Int
+  skillId           String            @db.Uuid
+  resourceId        String?           @db.Uuid
+  title             String            @db.VarChar(200)
+  objective         String            @default("") @db.Text
+  estimatedMinutes  Int?
+  learningPath      LearningPath      @relation(fields: [learningPathId], references: [id], onDelete: Cascade)
+  skill             Skill             @relation(fields: [skillId], references: [id], onDelete: Restrict)
+  resource          LearningResource? @relation(fields: [resourceId], references: [id], onDelete: SetNull)
+  progressRecords   LearningProgress[]
+  createdAt         DateTime          @default(now())
+
+  @@unique([learningPathId, position])
+  @@index([skillId, learningPathId])
+  @@index([resourceId])
+}
+
+model LearningEnrollment {
+  id             String                  @id @default(uuid()) @db.Uuid
+  profileId      String                  @db.Uuid
+  learningPathId String                  @db.Uuid
+  careerGoalId   String?                 @db.Uuid
+  attemptNo      Int                     @default(1)
+  status         LearningEnrollmentStatus @default(ACTIVE)
+  startedAt      DateTime                @default(now()) @db.Timestamptz(3)
+  completedAt    DateTime?               @db.Timestamptz(3)
+  profile        FreelancerProfile       @relation(fields: [profileId], references: [id], onDelete: Restrict)
+  learningPath   LearningPath            @relation(fields: [learningPathId], references: [id], onDelete: Restrict)
+  careerGoal     CareerGoal?             @relation(fields: [careerGoalId], references: [id], onDelete: SetNull)
+  progress       LearningProgress[]
+  createdAt      DateTime                @default(now())
+  updatedAt      DateTime                @default(now()) @updatedAt
+
+  @@unique([profileId, learningPathId, attemptNo])
+  @@index([profileId, status, createdAt])
+  @@index([learningPathId, status])
+}
+
+model LearningProgress {
+  id                 String                @id @default(uuid()) @db.Uuid
+  enrollmentId       String                @db.Uuid
+  learningPathStepId String                @db.Uuid
+  status             LearningProgressStatus @default(NOT_STARTED)
+  completionPercent  Int                   @default(0)
+  minutesSpent       Int                   @default(0)
+  startedAt          DateTime?             @db.Timestamptz(3)
+  completedAt        DateTime?             @db.Timestamptz(3)
+  enrollment         LearningEnrollment    @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+  learningPathStep   LearningPathStep      @relation(fields: [learningPathStepId], references: [id], onDelete: Restrict)
+  activities         LearningActivity[]
+  updatedAt          DateTime              @default(now()) @updatedAt
+
+  @@unique([enrollmentId, learningPathStepId])
+  @@index([enrollmentId, status])
+}
+
+model LearningActivity {
+  id                 String               @id @default(uuid()) @db.Uuid
+  learningProgressId String               @db.Uuid
+  activityType       LearningActivityType
+  minutesDelta       Int                  @default(0)
+  completionPercent  Int?
+  note               String?              @db.VarChar(1000)
+  evidenceUrl        String?              @db.VarChar(2048)
+  occurredAt         DateTime             @default(now()) @db.Timestamptz(3)
+  learningProgress  LearningProgress    @relation(fields: [learningProgressId], references: [id], onDelete: Cascade)
+  createdAt          DateTime             @default(now())
+
+  @@index([learningProgressId, occurredAt])
+}
+
+model SkillAssessment {
+  id             String                @id @default(uuid()) @db.Uuid
+  profileId      String                @db.Uuid
+  source         SkillAssessmentSource
+  status         SkillAssessmentStatus @default(PENDING)
+  rubricVersion  String?               @db.VarChar(80)
+  modelVersion   String?               @db.VarChar(120)
+  overallScore   Decimal?              @db.Decimal(5, 2)
+  completedAt    DateTime?             @db.Timestamptz(3)
+  profile        FreelancerProfile     @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  results        SkillAssessmentResult[]
+  createdAt      DateTime              @default(now())
+
+  @@index([profileId, status, createdAt])
+}
+
+model SkillAssessmentResult {
+  id                String          @id @default(uuid()) @db.Uuid
+  assessmentId      String          @db.Uuid
+  skillId           String          @db.Uuid
+  score             Decimal?        @db.Decimal(5, 2)
+  proficiencyLevel  Int
+  confidence        Decimal?        @db.Decimal(5, 4)
+  evidence          Json?
+  assessment        SkillAssessment @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+  skill             Skill           @relation(fields: [skillId], references: [id], onDelete: Restrict)
+  createdAt         DateTime        @default(now())
+
+  @@unique([assessmentId, skillId])
+  @@index([skillId, createdAt])
+}

@@ -1,0 +1,81 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/profile_details_page"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:visibility="gone">
+
+  <TextView xmlns:app="http://schemas.android.com/apk/res-auto"
+      android:id="@+id/profile_details_back"
+      style="@style/ProfileBackRow"
+      android:text="Hồ sơ của tôi"
+      android:textStyle="bold" />
+
+  <LinearLayout xmlns:app="http://schemas.android.com/apk/res-auto"
+      android:layout_width="match_parent"
+      android:layout_height="88dp"
+      android:layout_marginTop="8dp"
+      android:background="@drawable/profile_banner_background"
+      android:gravity="center_vertical"
+      android:orientation="horizontal"
+      android:padding="12dp">
+
+    <ImageView xmlns:app="http://schemas.android.com/apk/res-auto"
+        android:id="@+id/profile_detail_avatar"
+        android:layout_width="56dp"
+        android:layout_height="56dp"
+        android:background="@drawable/guest_avatar_background"
+        android:clickable="true"
+        android:contentDescription="Ảnh hồ sơ, chạm để thay đổi"
+        android:focusable="true"
+        android:padding="12dp"
+        android:src="@drawable/ic_account_guest"
+        app:tint="@color/gray" />
+
+    <LinearLayout xmlns:app="http://schemas.android.com/apk/res-auto"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+      <TextView xmlns:app="http://schemas.android.com/apk/res-auto"
+          android:id="@+id/profile_detail_name"
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:text="Hồ sơ ứng viên"
+          android:textColor="@color/ink"
+          android:textSize="18sp"
+          android:textStyle="bold" />
+
+      <TextView xmlns:app="http://schemas.android.com/apk/res-auto"
+          android:id="@+id/profile_detail_avatar_action"
+          android:layout_width="wrap_content"
+          android:layout_height="wrap_content"
+          android:layout_marginTop="5dp"
+          android:clickable="true"
+          android:focusable="true"
+          android:text="Chạm để đổi ảnh"
+          android:textColor="@color/gray"
+          android:textSize="12sp" />
+    </LinearLayout>
+  </LinearLayout>
+
+  <include
+      android:id="@+id/profile_section_intro"
+      layout="@layout/profile_category_section" />
+
+  <include
+      android:id="@+id/profile_section_experience"
+      layout="@layout/profile_category_section" />
+
+  <include
+      android:id="@+id/profile_section_education"
+      layout="@layout/profile_category_section" />
+
+  <include
+      android:id="@+id/profile_section_skills"
+      layout="@layout/profile_category_section" />
+</LinearLayout>

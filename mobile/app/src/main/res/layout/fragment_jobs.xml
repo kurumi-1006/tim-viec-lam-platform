@@ -1,0 +1,247 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.swiperefreshlayout.widget.SwipeRefreshLayout xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/jobs_refresh"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/surface">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/surface"
+        android:orientation="vertical">
+
+    <LinearLayout xmlns:app="http://schemas.android.com/apk/res-auto"
+        android:id="@+id/results_toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="10dp"
+        android:paddingEnd="10dp">
+
+        <ImageButton xmlns:app="http://schemas.android.com/apk/res-auto"
+            android:id="@+id/back_to_search"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="@drawable/search_back_background"
+            android:contentDescription="Quay lại"
+            android:src="@drawable/ic_back_arrow"
+            app:tint="@color/ink" />
+
+        <EditText xmlns:app="http://schemas.android.com/apk/res-auto"
+            android:id="@+id/search_input"
+            android:layout_width="0dp"
+            android:layout_height="42dp"
+            android:layout_weight="1"
+            android:background="@drawable/input_background"
+            android:drawableStart="@android:drawable/ic_menu_search"
+            android:drawablePadding="8dp"
+            android:hint="Vị trí tuyển dụng, tên công ty..."
+            android:imeOptions="actionSearch"
+            android:inputType="text"
+            android:paddingStart="12dp"
+            android:paddingEnd="10dp"
+            android:singleLine="true"
+            android:textColor="@color/ink"
+            android:textColorHint="@color/gray"
+            android:textSize="14sp" />
+
+        <ImageButton xmlns:app="http://schemas.android.com/apk/res-auto"
+            android:id="@+id/filter_button"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/input_background"
+            android:contentDescription="Bộ lọc việc làm"
+            android:padding="10dp"
+            android:src="@drawable/ic_filter_jobs"
+            app:tint="@color/ink" />
+
+        <ImageButton xmlns:app="http://schemas.android.com/apk/res-auto"
+            android:id="@+id/saved_jobs_button"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="6dp"
+            android:background="@drawable/input_background"
+            android:contentDescription="Việc làm đã lưu"
+            android:padding="10dp"
+            android:src="@drawable/ic_job_heart"
+            app:tint="@color/accent" />
+    </LinearLayout>
+
+    <LinearLayout xmlns:app="http://schemas.android.com/apk/res-auto"
+        android:id="@+id/search_landing"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp">
+
+        <TextView xmlns:app="http://schemas.android.com/apk/res-auto"
+            android:id="@+id/jobs_heading"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Tìm công việc phù hợp"
+            android:textColor="@color/ink"
+            android:textSize="21sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
+
+        <TextView xmlns:app="http://schemas.android.com/apk/res-auto"
+            android:id="@+id/search_subtitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="Chọn vị trí và khám phá cơ hội đang tuyển."
+            android:textColor="@color/gray"
+            android:textSize="13sp"
+            android:visibility="gone" />
+
+        <EditText xmlns:app="http://schemas.android.com/apk/res-auto"
+            android:id="@+id/location_input"
+            android:layout_width="match_parent"
+            android:layout_height="46dp"
+            android:layout_marginTop="14dp"
+            android:background="@drawable/input_background"
+            android:drawableStart="@android:drawable/ic_menu_mylocation"
+            android:drawableTint="@color/accent"
+            android:drawablePadding="10dp"
+            android:focusable="false"
+            android:hint="Địa điểm"
+            android:inputType="none"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
+            android:singleLine="true"
+            android:textColor="@color/ink"
+            android:textSize="14sp" />
+
+        <Button xmlns:app="http://schemas.android.com/apk/res-auto"
+            android:id="@+id/search_button"
+            android:layout_width="match_parent"
+            android:layout_height="46dp"
+            android:layout_marginTop="8dp"
+            android:textSize="15sp"
+            android:text="Tìm kiếm" />
+
+    </LinearLayout>
+
+    <TextView xmlns:app="http://schemas.android.com/apk/res-auto"
+        android:id="@+id/list_caption"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingStart="18dp"
+        android:paddingTop="12dp"
+        android:paddingEnd="18dp"
+        android:paddingBottom="7dp"
+        android:text="Việc làm đang tuyển"
+        android:textColor="@color/ink"
+        android:textSize="16sp"
+        android:textStyle="bold" />
+
+    <LinearLayout xmlns:app="http://schemas.android.com/apk/res-auto"
+        android:id="@+id/results_summary"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="18dp"
+        android:paddingEnd="18dp"
+        android:paddingBottom="6dp"
+        android:visibility="gone">
+
+        <LinearLayout xmlns:app="http://schemas.android.com/apk/res-auto"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView xmlns:app="http://schemas.android.com/apk/res-auto"
+                android:id="@+id/results_count"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textColor="@color/accent"
+                android:textStyle="bold" />
+
+            <TextView xmlns:app="http://schemas.android.com/apk/res-auto"
+                android:id="@+id/results_location"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:textColor="@color/gray"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+    </LinearLayout>
+
+    <LinearLayout xmlns:app="http://schemas.android.com/apk/res-auto"
+        android:id="@+id/jobs_loading_skeleton"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:padding="12dp"
+        android:visibility="gone" />
+
+    <LinearLayout xmlns:app="http://schemas.android.com/apk/res-auto"
+        android:id="@+id/jobs_empty_state"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="24dp"
+        android:visibility="gone">
+
+        <TextView xmlns:app="http://schemas.android.com/apk/res-auto"
+            android:id="@+id/jobs_empty_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:text="Đang tải cơ hội..."
+            android:textColor="@color/ink"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <TextView xmlns:app="http://schemas.android.com/apk/res-auto"
+            android:id="@+id/jobs_empty_message"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="center"
+            android:textColor="@color/gray"
+            android:textSize="14sp" />
+
+        <Button xmlns:app="http://schemas.android.com/apk/res-auto"
+            android:id="@+id/jobs_empty_action"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:layout_marginTop="14dp"
+            android:text="Thử lại" />
+    </LinearLayout>
+
+    <ListView xmlns:app="http://schemas.android.com/apk/res-auto"
+        android:id="@+id/jobs_list"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:background="@color/surface"
+        android:clipToPadding="false"
+        android:divider="@color/surface"
+        android:dividerHeight="8dp"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp" />
+
+    <Button xmlns:app="http://schemas.android.com/apk/res-auto"
+        android:id="@+id/create_job_button"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:layout_marginBottom="8dp"
+        android:text="Đăng tin tuyển dụng"
+        android:visibility="gone" />
+
+    </LinearLayout>
+</androidx.swiperefreshlayout.widget.SwipeRefreshLayout>

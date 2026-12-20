@@ -1,0 +1,5 @@
+BEGIN;
+
+ALTER TABLE "ClientProfile" ADD COLUMN "logoUrl" VARCHAR(2048);
+
+COMMIT;

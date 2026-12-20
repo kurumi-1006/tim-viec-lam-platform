@@ -1,0 +1,95 @@
+plugins {
+    alias(libs.plugins.android.application)
+}
+
+def localProperties = new Properties()
+def localPropertiesFile = rootProject.file("local.properties")
+if (localPropertiesFile.isFile()) {
+    localPropertiesFile.withInputStream { localProperties.load(it) }
+}
+
+def serverEnvValues = [:]
+def serverEnv = rootProject.file("../.env")
+if (serverEnv.isFile()) {
+    serverEnv.eachLine("UTF-8") { line ->
+        def match = line =~ /^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)\s*$/
+        if (match.matches()) {
+            serverEnvValues[match[0][1]] = match[0][2].trim().replaceAll(/^['"]|['"]$/, "")
+        }
+    }
+}
+
+def configuredValue = { String key, String fallback ->
+    providers.gradleProperty(key).orNull
+            ?: System.getenv(key)
+            ?: localProperties.getProperty(key)
+            ?: serverEnvValues[key]
+            ?: fallback
+}
+
+def asBuildConfigString = { String value ->
+    '"' + value.replace('\\', '\\\\').replace('"', '\\"') + '"'
+}
+
+def mobileApiBaseUrl = configuredValue("MOBILE_API_BASE_URL", "http://10.0.2.2:3002/api/v1/mobile/")
+// The Google web client ID is public and is used as the ID-token audience.
+// Read only this value from the server .env; never package either client secret.
+def googleWebClientId = providers.gradleProperty("GOOGLE_WEB_CLIENT_ID").orNull
+if (!googleWebClientId) {
+    def googleServerEnv = rootProject.file("../.env")
+    if (googleServerEnv.isFile()) {
+        def clientLine = googleServerEnv.readLines("UTF-8").find { it.trim().startsWith("GOOGLE_CLIENT_ID=") }
+        if (clientLine != null) {
+            googleWebClientId = clientLine.substring(clientLine.indexOf("=") + 1)
+                    .trim().replaceAll(/^["']|["']$/, "")
+        }
+    }
+}
+
+android {
+    buildFeatures {
+        buildConfig true
+        resValues true
+    }
+    namespace 'com.timkiemvieclam'
+    compileSdk {
+        version = release(36) {
+            minorApiLevel = 1
+        }
+    }
+
+    defaultConfig {
+        applicationId "com.timkiemvieclam"
+        minSdk 27
+        targetSdk 36
+        versionCode 1
+        versionName "1.0"
+        resValue "string", "google_web_client_id", googleWebClientId ?: ""
+        buildConfigField "String", "MOBILE_API_BASE_URL", asBuildConfigString(mobileApiBaseUrl)
+    }
+    buildTypes {
+        release {
+            optimization {
+                enable false
+            }
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
+}
+
+dependencies {
+    implementation libs.activity.ktx
+    implementation libs.appcompat
+    implementation libs.material
+    implementation libs.viewpager
+    implementation libs.swiperefreshlayout
+    implementation libs.volley
+    implementation libs.picasso
+    implementation libs.credentialsCore
+    implementation libs.credentialsPlayServicesAuth
+    implementation libs.googleid
+    testImplementation libs.junit
+}

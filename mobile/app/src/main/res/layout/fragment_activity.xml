@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.swiperefreshlayout.widget.SwipeRefreshLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/activity_refresh"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/surface">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/surface"
+        android:orientation="vertical"
+        android:paddingTop="14dp">
+
+    <TextView
+        android:id="@+id/activity_heading"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:text="Hoạt động của bạn"
+        android:textColor="@color/ink"
+        android:textSize="22sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/activity_subtitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:text="Theo dõi hồ sơ, việc đã lưu và trao đổi."
+        android:textColor="@color/gray"
+        android:textSize="13sp" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginTop="10dp"
+        android:background="@color/line" />
+
+    <HorizontalScrollView
+        android:id="@+id/application_status_filter"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:clipToPadding="false"
+        android:overScrollMode="never"
+        android:scrollbars="none"
+        android:visibility="gone">
+        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" android:paddingStart="12dp" android:paddingEnd="12dp">
+            <Button android:id="@+id/application_filter_all" style="@style/Widget.TimViecLam.FilterButton" android:layout_width="wrap_content" android:layout_height="38dp" android:layout_marginEnd="6dp" android:text="Tất cả" android:textSize="12sp" />
+            <Button android:id="@+id/application_filter_progress" style="@style/Widget.TimViecLam.FilterButton" android:layout_width="wrap_content" android:layout_height="38dp" android:layout_marginEnd="6dp" android:text="Đang xử lý" android:textSize="12sp" />
+            <Button android:id="@+id/application_filter_interview" style="@style/Widget.TimViecLam.FilterButton" android:layout_width="wrap_content" android:layout_height="38dp" android:layout_marginEnd="6dp" android:text="Phỏng vấn" android:textSize="12sp" />
+            <Button android:id="@+id/application_filter_result" style="@style/Widget.TimViecLam.FilterButton" android:layout_width="wrap_content" android:layout_height="38dp" android:text="Có kết quả" android:textSize="12sp" />
+        </LinearLayout>
+    </HorizontalScrollView>
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+        <LinearLayout
+            android:id="@+id/activity_loading_skeleton"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:padding="12dp"
+            android:visibility="gone" />
+        <ListView
+            android:id="@+id/activity_list"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_marginTop="8dp"
+            android:background="@color/surface"
+            android:clipToPadding="false"
+            android:divider="@color/surface"
+            android:dividerHeight="8dp"
+            android:paddingStart="12dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="12dp" />
+        <LinearLayout
+            android:id="@+id/activity_empty_state"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@color/surface"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:padding="24dp"
+            android:visibility="gone">
+            <ImageView android:layout_width="144dp" android:layout_height="132dp" android:contentDescription="Danh sách đang trống" android:src="@drawable/ic_network_empty" />
+            <TextView android:id="@+id/activity_empty_message" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:gravity="center" android:textColor="@color/gray" android:textSize="14sp" />
+            <Button android:id="@+id/activity_empty_action" android:layout_width="wrap_content" android:layout_height="44dp" android:layout_marginTop="14dp" android:text="Danh sách việc làm" />
+        </LinearLayout>
+    </FrameLayout>
+    </LinearLayout>
+</androidx.swiperefreshlayout.widget.SwipeRefreshLayout>

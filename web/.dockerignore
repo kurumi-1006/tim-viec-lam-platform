@@ -1,0 +1,11 @@
+node_modules
+**/node_modules
+.next
+**/.next
+.next-playwright
+**/.next-playwright
+.swc*
+**/.swc*
+.git
+coverage
+*.log

@@ -1,0 +1,285 @@
+services:
+  api-web:
+    build: .
+    command: ["node", "dist/src/main.web.js"]
+    mem_limit: 512m
+    cpus: 1.0
+    environment:
+      NODE_ENV: ${NODE_ENV:-development}
+      PORT: ${PORT:-3000}
+      API_SURFACE: web
+      NODE_OPTIONS: --max-old-space-size=384
+      BACKGROUND_WORKERS_ENABLED: "true"
+      APP_URL: ${APP_URL:-http://localhost:3000}
+      WEB_URL: ${WEB_URL:-http://localhost:3001}
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:3001}
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-local-only-replace-with-a-long-random-secret-at-least-32-chars}
+      JWT_ACCESS_TTL: ${JWT_ACCESS_TTL:-15m}
+      AUTH_BRIDGE_SECRET: ${AUTH_BRIDGE_SECRET:-}
+      METRICS_TOKEN: ${METRICS_TOKEN:-}
+      LOCAL_DEMO_AUTH_ENABLED: ${LOCAL_DEMO_AUTH_ENABLED:-false}
+      LOCAL_DEMO_AUTH_TOKEN: ${LOCAL_DEMO_AUTH_TOKEN:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+      DEEPSEEK_BASE_URL: ${DEEPSEEK_BASE_URL:-https://api.deepseek.com}
+      DEEPSEEK_MODEL: ${DEEPSEEK_MODEL:-deepseek-flash}
+      AI_DAILY_QUOTA: ${AI_DAILY_QUOTA:-10}
+      AI_CONSENT_VERSION: ${AI_CONSENT_VERSION:-2026-10-v1}
+      SPEECH_TRANSCRIPTION_URL: http://speech:8000/transcribe
+      DATABASE_URL: postgresql://timvieclam:timvieclam@postgres:5432/timvieclam?schema=public
+      REDIS_URL: redis://redis:6379
+      SMTP_HOST: ${SMTP_HOST:-mailpit}
+      SMTP_PORT: ${SMTP_PORT:-1025}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      MAIL_FROM: "${MAIL_FROM:-Tìm Việc Làm <no-reply@timvieclam.local>}"
+      S3_ENDPOINT: http://minio:9000
+      S3_REGION: ${S3_REGION:-us-east-1}
+      S3_BUCKET: ${S3_BUCKET:-timvieclam-files}
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:-minioadmin}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:-minioadmin}
+      DEMO_TOP_UP_ENABLED: ${DEMO_TOP_UP_ENABLED:-false}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+      speech:
+        condition: service_healthy
+    restart: unless-stopped
+
+  migrate:
+    build:
+      context: .
+      target: migrate
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://timvieclam:timvieclam@postgres:5432/timvieclam?schema=public
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  web:
+    build: ./web
+    environment:
+      NODE_ENV: ${NODE_ENV:-development}
+      HOSTNAME: 0.0.0.0
+      WEB_API_INTERNAL_URL: http://api-web:3000/api/v1
+      BETTER_AUTH_URL: ${BETTER_AUTH_URL:-http://localhost:3001}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:-}
+      AUTH_BRIDGE_SECRET: ${AUTH_BRIDGE_SECRET:-}
+      LOCAL_DEMO_AUTH_ENABLED: ${LOCAL_DEMO_AUTH_ENABLED:-false}
+      LOCAL_DEMO_AUTH_TOKEN: ${LOCAL_DEMO_AUTH_TOKEN:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+    ports:
+      - "127.0.0.1:3001:3001"
+    depends_on:
+      api-web:
+        condition: service_started
+    restart: unless-stopped
+
+  speech:
+    build: ./speech-service
+    mem_limit: 2g
+    cpus: 1.0
+    environment:
+      WHISPER_MODEL_SIZE: ${WHISPER_MODEL_SIZE:-small}
+      WHISPER_DEVICE: cpu
+      WHISPER_COMPUTE_TYPE: int8
+      HF_HOME: /models/huggingface
+      HF_HUB_DISABLE_TELEMETRY: "1"
+    ports:
+      - "127.0.0.1:8010:8000"
+    volumes:
+      - speech_model_data:/models
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 20m
+    restart: unless-stopped
+
+  api-mobile:
+    build: .
+    command: ["node", "dist/mobile-api/main.js"]
+    mem_limit: 384m
+    cpus: 0.75
+    environment:
+      NODE_ENV: ${NODE_ENV:-development}
+      PORT: 3000
+      API_SURFACE: mobile
+      NODE_OPTIONS: --max-old-space-size=384
+      BACKGROUND_WORKERS_ENABLED: "false"
+      APP_URL: ${APP_URL:-http://localhost:3000}
+      WEB_URL: ${WEB_URL:-http://localhost:3001}
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:3001}
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-local-only-replace-with-a-long-random-secret-at-least-32-chars}
+      JWT_ACCESS_TTL: ${JWT_ACCESS_TTL:-15m}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      METRICS_TOKEN: ${METRICS_TOKEN:-}
+      LOCAL_DEMO_AUTH_ENABLED: ${LOCAL_DEMO_AUTH_ENABLED:-false}
+      LOCAL_DEMO_AUTH_TOKEN: ${LOCAL_DEMO_AUTH_TOKEN:-}
+      DATABASE_URL: postgresql://timvieclam:timvieclam@postgres:5432/timvieclam?schema=public
+      REDIS_URL: redis://redis:6379
+      SMTP_HOST: ${SMTP_HOST:-mailpit}
+      SMTP_PORT: ${SMTP_PORT:-1025}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      MAIL_FROM: "${MAIL_FROM:-Tìm Việc Làm <no-reply@timvieclam.local>}"
+      S3_ENDPOINT: http://minio:9000
+      S3_REGION: ${S3_REGION:-us-east-1}
+      S3_BUCKET: ${S3_BUCKET:-timvieclam-files}
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:-minioadmin}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:-minioadmin}
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+      DEEPSEEK_BASE_URL: ${DEEPSEEK_BASE_URL:-https://api.deepseek.com}
+      DEEPSEEK_MODEL: ${DEEPSEEK_MODEL:-deepseek-flash}
+      DEMO_TOP_UP_ENABLED: ${DEMO_TOP_UP_ENABLED:-false}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+      AI_DAILY_QUOTA: ${AI_DAILY_QUOTA:-10}
+      AI_CONSENT_VERSION: ${AI_CONSENT_VERSION:-2026-10-v1}
+    ports:
+      - "127.0.0.1:3002:3000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+    restart: unless-stopped
+
+  init-data:
+    build:
+      context: .
+      target: migrator
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://timvieclam:timvieclam@postgres:5432/timvieclam?schema=public
+      S3_ENDPOINT: http://minio:9000
+      S3_REGION: ${S3_REGION:-us-east-1}
+      S3_BUCKET: ${S3_BUCKET:-timvieclam-files}
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:-minioadmin}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:-minioadmin}
+      APP_URL: ${APP_URL:-http://localhost:3000}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+    profiles: [setup]
+
+  postgres:
+    image: postgres:17-alpine
+    mem_limit: 512m
+    cpus: 0.5
+    environment:
+      POSTGRES_USER: timvieclam
+      POSTGRES_PASSWORD: timvieclam
+      POSTGRES_DB: timvieclam
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U timvieclam -d timvieclam"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  postgres-test:
+    image: postgres:17-alpine
+    profiles: [test]
+    environment:
+      POSTGRES_USER: timvieclam
+      POSTGRES_PASSWORD: timvieclam
+      POSTGRES_DB: timvieclam_test
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - postgres_test_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U timvieclam -d timvieclam_test"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--maxmemory", "96mb", "--maxmemory-policy", "noeviction"]
+    mem_limit: 64m
+    cpus: 0.15
+    ports:
+      - "127.0.0.1:6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis-test:
+    image: redis:7-alpine
+    profiles: [test]
+    ports:
+      - "127.0.0.1:6380:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  minio:
+    # MinIO no longer provides a pullable community container image. RustFS
+    # provides the S3-compatible local API used by the application.
+    image: rustfs/rustfs:latest
+    command: ["/data"]
+    mem_limit: 256m
+    cpus: 0.5
+    environment:
+      RUSTFS_ADDRESS: 0.0.0.0:9000
+      RUSTFS_CONSOLE_ADDRESS: 0.0.0.0:9001
+      RUSTFS_CONSOLE_ENABLE: "true"
+      RUSTFS_ACCESS_KEY: ${S3_ACCESS_KEY:-minioadmin}
+      RUSTFS_SECRET_KEY: ${S3_SECRET_KEY:-minioadmin}
+    volumes:
+      - minio_data:/data
+    ports:
+      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:9001:9001"
+    healthcheck:
+      test: ["CMD-SHELL", "curl --fail --silent http://localhost:9000/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  mailpit:
+    image: axllent/mailpit:latest
+    mem_limit: 64m
+    cpus: 0.15
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
+
+volumes:
+  postgres_data:
+  postgres_test_data:
+  minio_data:
+  speech_model_data:

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.swiperefreshlayout.widget.SwipeRefreshLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/profile_refresh" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/surface">
+<ScrollView android:id="@+id/profile_scroll" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/surface" android:fillViewport="true">
+  <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="16dp" android:layout_marginTop="18dp" android:layout_marginEnd="16dp" android:layout_marginBottom="0dp" android:orientation="vertical" android:padding="0dp">
+    <include layout="@layout/profile_account_home" android:layout_width="match_parent" android:layout_height="wrap_content" />
+    <include layout="@layout/profile_following_companies" android:layout_width="match_parent" android:layout_height="wrap_content" />
+    <include layout="@layout/profile_uploaded_resumes" android:layout_width="match_parent" android:layout_height="wrap_content" />
+    <include layout="@layout/profile_details" android:layout_width="match_parent" android:layout_height="wrap_content" />
+  </LinearLayout>
+</ScrollView>
+</androidx.swiperefreshlayout.widget.SwipeRefreshLayout>

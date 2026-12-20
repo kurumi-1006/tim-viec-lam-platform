@@ -1,0 +1,19 @@
+node_modules
+**/node_modules
+dist
+**/dist
+.git
+.env
+coverage
+.pnpm-store
+.gradle-user
+**/.next
+**/.swc*
+# The API image does not use Android, web frontend, documentation, or design assets.
+mobile
+web
+docs
+.agents
+tmp
+postman
+examples

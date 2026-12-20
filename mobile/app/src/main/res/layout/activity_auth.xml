@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/auth_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/white"
+    android:fillViewport="true"
+    android:scrollbars="none">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:paddingHorizontal="22dp"
+        android:paddingVertical="12dp">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+            <ImageView
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:background="@drawable/brand_mark_background"
+                android:contentDescription="Tim Viec Lam"
+                android:padding="8dp"
+                android:src="@drawable/brand_mark" />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:text="Tim Viec Lam"
+                android:textColor="@color/ink"
+                android:textSize="27sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:gravity="center"
+            android:text="Chào mừng bạn đến với Tim Viec Lam"
+            android:textColor="@color/ink"
+            android:textSize="14sp" />
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:gravity="center"
+            android:text="Đăng nhập"
+            android:textColor="@color/ink"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="5dp"
+            android:gravity="center"
+            android:text="Đăng nhập an toàn bằng tài khoản Google của bạn."
+            android:textColor="@color/gray"
+            android:textSize="13sp" />
+        <TextView
+            android:id="@+id/auth_message"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="7dp"
+            android:accessibilityLiveRegion="polite"
+            android:textColor="@color/gray"
+            android:textSize="12sp"
+            android:visibility="gone" />
+        <Button
+            android:id="@+id/auth_google"
+            style="@style/Widget.TimViecLam.AuthGoogleButton"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:layout_marginTop="22dp"
+            android:text="Tiếp tục với Google"
+            app:icon="@drawable/ic_google_mark"
+            app:iconGravity="textStart"
+            app:iconPadding="10dp"
+            app:iconTint="@null" />
+    </LinearLayout>
+</ScrollView>

@@ -1,0 +1,91 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/cv_upload_page"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:visibility="gone">
+
+  <TextView
+      android:id="@+id/cv_page_back"
+      style="@style/ProfileBackRow"
+      android:text="CV của tôi"
+      android:textStyle="bold" />
+
+  <LinearLayout
+      android:id="@+id/resume_skeleton"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="12dp"
+      android:orientation="vertical"
+      android:visibility="gone" />
+
+  <TextView
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="14dp"
+      android:text="CV đã tải lên"
+      android:textColor="@color/ink"
+      android:textSize="20sp"
+      android:textStyle="bold" />
+
+  <TextView
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="4dp"
+      android:text="Tải CV để dùng khi ứng tuyển. Hỗ trợ PDF hoặc DOCX, tối đa 8 MB."
+      android:textColor="@color/gray"
+      android:textSize="13sp" />
+
+  <Button
+      android:id="@+id/cv_page_upload"
+      android:layout_width="match_parent"
+      android:layout_height="48dp"
+      android:layout_marginTop="14dp"
+      android:text="Tải CV lên" />
+
+  <LinearLayout
+      android:id="@+id/cv_empty_state"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="14dp"
+      android:background="@drawable/panel_background"
+      android:gravity="center"
+      android:orientation="vertical"
+      android:paddingStart="20dp"
+      android:paddingTop="20dp"
+      android:paddingEnd="20dp"
+      android:paddingBottom="20dp">
+    <ImageView
+        android:layout_width="72dp"
+        android:layout_height="64dp"
+        android:contentDescription="Chưa có CV tải lên"
+        android:src="@drawable/ic_resume_empty" />
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:gravity="center"
+        android:text="Chưa có CV nào được tải lên"
+        android:textColor="@color/ink"
+        android:textSize="15sp"
+        android:textStyle="bold" />
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:gravity="center"
+        android:text="Tải lên một CV để chọn nhanh khi ứng tuyển."
+        android:textColor="@color/gray"
+        android:textSize="13sp" />
+  </LinearLayout>
+
+  <LinearLayout
+      android:id="@+id/resume_list"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="12dp"
+      android:background="@drawable/job_row_background"
+      android:orientation="vertical"
+      android:padding="14dp"
+      android:visibility="gone" />
+</LinearLayout>
